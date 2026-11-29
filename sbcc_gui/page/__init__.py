@@ -46,7 +46,7 @@ class PreferencesGroup(Adw.PreferencesGroup):
         self.store = Gio.ListStore.new(Adw.PreferencesRow)
         self.priority = priority
 
-        self.bind_model(self.store, lambda row: row)
+        self.bind_model(self.store, lambda row: cast(Gtk.Widget, row))
 
     @override
     def add(self, child: Gtk.Widget) -> None:
