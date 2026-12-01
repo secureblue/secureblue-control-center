@@ -47,9 +47,9 @@ class UtilitiesPage(FeaturesPage):
             self.feature_loaded()
 
         try:
-            unavailable_context = compiled.feature.is_available()
-            if unavailable_context is not None:
-                disable_utility(unavailable_context)
+            unavailable_reason = compiled.feature.unavailable_reason()
+            if unavailable_reason is not None:
+                disable_utility(unavailable_reason)
             else:
                 self.feature_loaded()
         except Exception as e:

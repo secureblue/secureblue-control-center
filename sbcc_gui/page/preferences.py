@@ -80,9 +80,9 @@ class PreferencesPage(FeaturesPage):
                 self.feature_loaded()
 
             try:
-                unavailable_context = _compiled.feature.is_available()
-                if unavailable_context is not None:
-                    disable_preference(wrapper, unavailable_context)
+                unavailable_reason = _compiled.feature.unavailable_reason()
+                if unavailable_reason is not None:
+                    disable_preference(wrapper, unavailable_reason)
                     return
 
                 state = feature_getter()

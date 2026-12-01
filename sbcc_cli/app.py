@@ -16,10 +16,10 @@ from typing import Final, Any, override
 from click import Context, Group, pass_context, ParamType, Parameter
 from click.shell_completion import CompletionItem
 from sbcc_cli.presenter import CLIPresenter
-from sbcc_framework.feature import CompiledFeature
+from sbcc_framework.feature import CompiledFeature, Feature
 from sbcc_framework.feature.preference import ComplexPreference, Preference, MultiPreference
 from sbcc_framework.feature.utility import ComplexUtility, Utility
-from sbcc_util import gettext_marker, ANSI_BLUE, ANSI_RESET
+from sbcc_util import gettext_marker, ANSI_BLUE, ANSI_RESET, ANSI_RED
 
 _: Final[Callable[[str], str]] = gettext_marker()
 
@@ -93,11 +93,7 @@ class SBCCApplicationCLI:
             @click.command(name="get", help=_("Prints the current state of this preference"))
             @pass_context
             def getter(ctx: Context, *, __capture: CompiledFeature[Preference] = compiled) -> None:
-                unavailable_context = __capture.feature.is_available()
-                if unavailable_context is not None:
-                    print(_("The preference '{0}' is not available:").format(__capture.display_name))
-                    print(unavailable_context)
-                    ctx.exit(1)
+                cls.__ensure_available(ctx, __capture)
 
                 state = _state_bool_to_str(__capture.feature.get_state())
                 print(_("The preference '{0}' is currently {1}.").format(__capture.display_name, state))
@@ -108,11 +104,7 @@ class SBCCApplicationCLI:
             @click.argument("state", type=click.Choice(["on", "off"]))
             @pass_context
             def setter(ctx: Context, state: str, *, __capture: CompiledFeature[Preference] = compiled) -> None:
-                unavailable_context = __capture.feature.is_available()
-                if unavailable_context is not None:
-                    print(_("The preference '{0}' is not available:").format(__capture.display_name))
-                    print(unavailable_context)
-                    ctx.exit(1)
+                cls.__ensure_available(ctx, __capture)
 
                 old_state_bool = __capture.feature.get_state()
                 new_state_bool = state == "on"
@@ -149,11 +141,7 @@ class SBCCApplicationCLI:
             @click.command(name="get", help=_("Prints the current state of this preference"))
             @pass_context
             def getter(ctx: Context, *, __capture: CompiledFeature[MultiPreference] = multi_compiled) -> None:
-                unavailable_context = __capture.feature.is_available()
-                if unavailable_context is not None:
-                    print(_("The preference '{0}' is not available:").format(__capture.display_name))
-                    print(unavailable_context)
-                    ctx.exit(1)
+                cls.__ensure_available(ctx, __capture)
 
                 state = __capture.feature.get_state()
                 print(_("The preference '{0}' is currently set to '{1}'.").format(__capture.display_name, state))
@@ -165,11 +153,7 @@ class SBCCApplicationCLI:
             @pass_context
             def setter(ctx: Context, state: str, *,
                        __capture: CompiledFeature[MultiPreference] = multi_compiled) -> None:
-                unavailable_context = __capture.feature.is_available()
-                if unavailable_context is not None:
-                    print(_("The preference '{0}' is not available:").format(__capture.display_name))
-                    print(unavailable_context)
-                    ctx.exit(1)
+                cls.__ensure_available(ctx, __capture)
 
                 old_state = __capture.feature.get_state()
 
@@ -226,11 +210,7 @@ class SBCCApplicationCLI:
             @click.command(name=compiled.name, help=compiled.description)
             @pass_context
             def utility(ctx: Context, *, __capture: CompiledFeature[Utility] = compiled) -> None:
-                unavailable_context = __capture.feature.is_available()
-                if unavailable_context is not None:
-                    print(_("The utility '{0}' is not available:").format(__capture.display_name))
-                    print(unavailable_context)
-                    ctx.exit(1)
+                cls.__ensure_available(ctx, __capture)
                 __capture.feature.run(CLIPresenter())
 
             categories[compiled.category.name].add_command(utility)
@@ -247,9 +227,21 @@ class SBCCApplicationCLI:
             categories[complex_compiled.category.name].add_command(utility, name=complex_compiled.name)
 
     @classmethod
-    def __add_category(cls, command: click.Group, categories: dict[str, Group], compiled: CompiledFeature) -> None:
+    def __add_category[F: Feature](cls, command: click.Group, categories: dict[str, Group],
+                                   compiled: CompiledFeature[F]) -> None:
         category_name = compiled.category.name
         if category_name not in categories:
             group = click.group(name=category_name, help=compiled.category.description)(lambda: None)
             categories[category_name] = group
             command.add_command(group)
+
+    @classmethod
+    def __ensure_available[F: Feature](cls, ctx: Context, compiled: CompiledFeature[F]) -> None:
+        unavailable_reason = compiled.feature.unavailable_reason()
+        if unavailable_reason is not None:
+            print(ANSI_RED + _("The {0} '{1}' is not available:").format(
+                "utility" if isinstance(compiled.feature, Utility | ComplexUtility) else "preference",
+                compiled.display_name
+            ) + ANSI_RESET)
+            print(unavailable_reason)
+            ctx.exit(1)

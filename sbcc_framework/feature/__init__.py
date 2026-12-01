@@ -79,10 +79,12 @@ class Feature(ABC):
     Abstract base class for all features.
     """
 
-    # noinspection PyMethodMayBeStatic
-    def is_available(self) -> str | None:
+    # noinspection method-may-be-static
+    def unavailable_reason(self) -> str | None:
         """
-        Invoked to check if this feature is available. If the feature is unavailable it cannot be used.
+        Invoked to check if this feature is available. If the feature is unavailable it cannot be used,
+        but is still shown to the user.\n
+        **Notice**: This has no effect on complex feature variants. (e.g. ComplexUtility)
         :return: None if the feature is available,
           otherwise a string that provides additional context on why this feature is unavailable.
         """
