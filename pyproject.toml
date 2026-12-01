@@ -6,10 +6,11 @@ requires-python = ">=3.13"
 dependencies = [
     # click, readchar and pygobject are pinned
     # to the versions shipped with the OS
-    "click==8.3.3",
-    "readchar==4.0.5",
-    "pygobject==3.56.3",
+    "click==8.4.2",
+    "readchar==4.2.2",
+    "pygobject==3.58.1",
     "pygobject-stubs>=2.20.0",
+    "pyrefly>=1.5.1",
 ]
 
 [tool.ruff]
