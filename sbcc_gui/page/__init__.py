@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from collections.abc import Callable
-from typing import Final, override
+from typing import Final, override, cast
 from gi.repository import Adw, Gtk, GLib, Gio
 from sbcc_framework.feature import Category, CompiledFeature
 from sbcc_gui import on_gtk_thread
