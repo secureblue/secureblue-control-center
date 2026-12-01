@@ -44,7 +44,7 @@ class CLIChooser(Chooser):
         cursor: int = 0 if default is None else -1
         while True:
             for i, display_name in enumerate(self._options.values()):
-                if cursor is -1 and default == keys[i]:
+                if cursor == -1 and default == keys[i]:
                     cursor = i
 
                 print("   >" if cursor == i else "    ", end=" ")
