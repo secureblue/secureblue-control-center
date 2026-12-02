@@ -240,7 +240,7 @@ class SBCCApplicationCLI:
         unavailable_reason = compiled.feature.unavailable_reason()
         if unavailable_reason is not None:
             print(ANSI_RED + _("The {0} '{1}' is not available:").format(
-                "utility" if isinstance(compiled.feature, Utility | ComplexUtility) else "preference",
+                _("utility") if isinstance(compiled.feature, Utility | ComplexUtility) else _("preference"),
                 compiled.display_name
             ) + ANSI_RESET)
             print(unavailable_reason)
